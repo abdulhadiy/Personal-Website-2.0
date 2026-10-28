@@ -1,0 +1,128 @@
+(() => {
+  const scriptUrl = document.currentScript?.src;
+  if (!scriptUrl) return;
+
+  const soundUrl = (file) => new URL(`sounds/${file}?v=20261028-8`, scriptUrl).href;
+  const hoverSound = new Audio(soundUrl('hover.mp3'));
+  const clickSound = new Audio(soundUrl('click.mp3'));
+  const scrollSound = new Audio(soundUrl('scroll.mp3'));
+  const interactiveSelector = 'a[href], button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"]), input[type="button"], input[type="submit"], input[type="reset"]';
+  const navigationSoundDelay = 120;
+  const scrollStartCooldown = 250;
+  const scrollStopDelay = 160;
+  const scrollFadeDuration = 180;
+  const scrollSoundVolume = 0.25;
+  let lastScrollStartAt = -Infinity;
+  let scrollStopTimer;
+  let scrollFadeFrame = 0;
+  let scrollFadeTarget = scrollSoundVolume;
+
+  hoverSound.preload = 'auto';
+  clickSound.preload = 'auto';
+  scrollSound.preload = 'auto';
+  hoverSound.volume = 0.25;
+  clickSound.volume = 0.25;
+  scrollSound.volume = scrollSoundVolume;
+
+  const findInteractive = (target) => target instanceof Element ? target.closest(interactiveSelector) : null;
+
+  const play = (audio) => {
+    if (!audio.paused) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
+    const playback = audio.play();
+    if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+  };
+
+  const fadeScrollSound = (targetVolume, duration, onComplete) => {
+    if (scrollFadeFrame && targetVolume === scrollFadeTarget) return;
+    if (scrollFadeFrame) cancelAnimationFrame(scrollFadeFrame);
+    scrollFadeFrame = 0;
+    scrollFadeTarget = targetVolume;
+    const initialVolume = scrollSound.volume;
+    if (initialVolume === targetVolume) {
+      onComplete?.();
+      return;
+    }
+    const startedAt = performance.now();
+
+    const updateVolume = (now) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      scrollSound.volume = initialVolume + (targetVolume - initialVolume) * progress;
+
+      if (progress < 1) {
+        scrollFadeFrame = requestAnimationFrame(updateVolume);
+        return;
+      }
+
+      scrollFadeFrame = 0;
+      onComplete?.();
+    };
+
+    scrollFadeFrame = requestAnimationFrame(updateVolume);
+  };
+
+  document.addEventListener('pointerover', (event) => {
+    if (event.pointerType === 'touch') return;
+    const interactive = findInteractive(event.target);
+    if (!interactive) return;
+    if (event.relatedTarget instanceof Node && interactive.contains(event.relatedTarget)) return;
+    play(hoverSound);
+  }, true);
+
+  const handleScrollActivity = () => {
+    const now = performance.now();
+    window.clearTimeout(scrollStopTimer);
+
+    if (scrollSound.paused && now - lastScrollStartAt >= scrollStartCooldown) {
+      lastScrollStartAt = now;
+      scrollSound.volume = 0;
+      play(scrollSound);
+    }
+
+    if (!scrollSound.paused) fadeScrollSound(scrollSoundVolume, 70);
+
+    scrollStopTimer = window.setTimeout(() => {
+      fadeScrollSound(0, scrollFadeDuration, () => {
+        if (!scrollSound.paused) {
+          scrollSound.pause();
+          scrollSound.currentTime = 0;
+        }
+        scrollSound.volume = scrollSoundVolume;
+      });
+    }, scrollStopDelay);
+  };
+
+  document.addEventListener('wheel', handleScrollActivity, { capture: true, passive: true });
+  document.addEventListener('touchmove', handleScrollActivity, { capture: true, passive: true });
+  document.addEventListener('scroll', handleScrollActivity, { capture: true, passive: true });
+
+  document.addEventListener('click', (event) => {
+    const interactive = findInteractive(event.target);
+    if (!interactive) return;
+
+    play(clickSound);
+
+    if (!(interactive instanceof HTMLAnchorElement) || event.defaultPrevented) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (interactive.hasAttribute('download')) return;
+    const target = interactive.getAttribute('target');
+    if (target && target.toLowerCase() !== '_self') return;
+
+    let destination;
+    try {
+      destination = new URL(interactive.href, window.location.href);
+    } catch {
+      return;
+    }
+
+    const isMailLink = destination.protocol === 'mailto:';
+    const changesDocument = destination.origin !== window.location.origin || destination.pathname !== window.location.pathname;
+    if (!isMailLink && !changesDocument) return;
+
+    event.preventDefault();
+    window.setTimeout(() => window.location.assign(destination.href), navigationSoundDelay);
+  }, true);
+})();
