@@ -163,6 +163,10 @@ select,
   .site-setting { font-size: 14px; }
 }
 
+@media (max-width: 780px) {
+  .site-setting__shortcut { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hover-tooltip,
   .site-setting__shortcut { transition: none; }

@@ -13,7 +13,7 @@ function copyClassicSiteAssets() {
       const outputAssets = resolve(projectRoot, "dist/assets");
       mkdirSync(outputAssets, { recursive: true });
 
-      for (const file of ["site-sounds.js", "tuntun-native.js", "detail-hover.js", "bibit-stocks-lock.js", "portfolio-motion.bundle.js"]) {
+      for (const file of ["site-preferences.js", "site-sounds.js", "tuntun-native.js", "detail-hover.js", "bibit-stocks-lock.js", "portfolio-motion.bundle.js", "logo-dark.svg"]) {
         copyFileSync(resolve(projectRoot, "assets", file), resolve(outputAssets, file));
       }
 
