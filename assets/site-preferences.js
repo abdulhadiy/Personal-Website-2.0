@@ -19,8 +19,10 @@
     document.querySelectorAll('[data-site-logo]').forEach((logo) => {
       logo.src = preferences.theme === 'dark' ? 'assets/logo-dark.svg' : 'assets/logo-provided.svg';
     });
-    document.querySelectorAll('img[data-theme-light][data-theme-dark]').forEach((image) => {
-      const source = preferences.theme === 'dark' ? image.dataset.themeDark : image.dataset.themeLight;
+    document.querySelectorAll('img[data-theme-dark]').forEach((image) => {
+      const lightSource = image.dataset.siteThemeLight || image.getAttribute('src');
+      if (!image.dataset.siteThemeLight && lightSource) image.dataset.siteThemeLight = lightSource;
+      const source = preferences.theme === 'dark' ? image.dataset.themeDark : lightSource;
       if (source && image.getAttribute('src') !== source) image.setAttribute('src', source);
     });
     const themeColor = document.querySelector('meta[name="theme-color"]');
