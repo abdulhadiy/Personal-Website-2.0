@@ -152,6 +152,10 @@ body { color:var(--ink); font:14px/24px var(--mono); letter-spacing:0; }
 }
 @media (hover:none), (pointer:coarse) {
   .detail-hover-tooltip,.case-lock-tooltip { display:none !important; }
+  .case-lock__digits input { width:32px; height:44px; font-size:16px; }
   .credit-link:hover,.case-lock__actions a:hover { color:inherit; }
 }
+.case-lock.is-keyboard .case-lock__content { padding-top:24px; padding-bottom:16px; }
+.case-lock.is-keyboard .case-lock__form { margin-top:24px; }
+.case-lock.is-keyboard .case-lock__actions { margin-top:16px; }
 @media (prefers-reduced-motion:reduce) { .case-lock,.case-lock.is-open,.case-lock-tooltip { transition:none; } }

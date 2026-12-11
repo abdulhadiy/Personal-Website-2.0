@@ -167,6 +167,14 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeControls, { once: true });
   else initializeControls();
 
+  // iOS Safari ignores user-scalable=no, so stop its pinch gestures directly.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
+    document.addEventListener(type, (event) => event.preventDefault(), { passive: false });
+  });
+  document.addEventListener('touchmove', (event) => {
+    if (event.touches.length > 1) event.preventDefault();
+  }, { passive: false });
+
   window.addEventListener('storage', (event) => {
     if (event.key === SOUND_KEY) preferences.soundEnabled = event.newValue === 'true';
     if (event.key === THEME_KEY) preferences.theme = event.newValue === 'dark' ? 'dark' : 'light';

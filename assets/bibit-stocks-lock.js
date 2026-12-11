@@ -84,13 +84,31 @@ document.addEventListener('DOMContentLoaded', () => {
     const naturalTop = smallScreen ? impactTop + impact.offsetHeight + contentGap : 255;
     return Math.min(Math.max(minTop, naturalTop), Math.max(minTop, window.innerHeight - 220));
   };
+  const viewport = window.visualViewport;
+  const lockContent = lock.querySelector('.case-lock__content');
+  // On-screen keyboards shrink the visual viewport only; fixed elements stay put
+  // under the keyboard, so measure the gap between the two.
+  const isKeyboardOpen = () => Boolean(viewport)
+    && digits.includes(document.activeElement)
+    && window.innerHeight - viewport.height > 120;
+  let keyboardSettleUntil = 0;
   const positionGate = () => {
     if (!gateOpen) return;
     const readerBox = reader.getBoundingClientRect();
-    lockTopPx = getGateTop();
-    lock.style.top = `${lockTopPx}px`;
     lock.style.left = `${readerBox.left}px`;
     lock.style.width = `${readerBox.width}px`;
+    const keyboardOpen = isKeyboardOpen();
+    lock.classList.toggle('is-keyboard', keyboardOpen);
+    if (keyboardOpen) {
+      // sit the code form right on top of the keyboard
+      const visibleBottom = viewport.offsetTop + viewport.height;
+      const top = Math.max(viewport.offsetTop, visibleBottom - lockContent.offsetHeight);
+      lock.style.top = `${top}px`;
+      lock.style.height = `${visibleBottom - top}px`;
+      return;
+    }
+    lockTopPx = getGateTop();
+    lock.style.top = `${lockTopPx}px`;
     lock.style.height = `calc(100dvh - ${lockTopPx}px)`;
   };
   const processStopTarget = () => Math.max(0,
@@ -225,6 +243,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   window.addEventListener('scroll', () => {
     const currentScrollY = window.scrollY;
+    // the browser scrolls on its own to reveal a focused field above the keyboard;
+    // that is not the reader leaving the gate
+    if (gateOpen && !unlocked && (isKeyboardOpen() || performance.now() < keyboardSettleUntil)) {
+      lastScrollY = currentScrollY;
+      positionGate();
+      return;
+    }
     const wasSettling = settlingAtImpact;
     const wasCorrection = correctingScroll;
     correctingScroll = false;
@@ -248,6 +273,16 @@ document.addEventListener('DOMContentLoaded', () => {
     updateGate();
   }, { passive:true });
   window.addEventListener('resize', positionGate);
+  viewport?.addEventListener('resize', positionGate);
+  viewport?.addEventListener('scroll', positionGate);
+  digits.forEach((input) => {
+    input.addEventListener('focus', () => requestAnimationFrame(positionGate));
+    // a blur between two digits is followed by a focus; wait before restoring
+    input.addEventListener('blur', () => {
+      if (isKeyboardOpen()) keyboardSettleUntil = performance.now() + 700;
+      window.setTimeout(positionGate, 120);
+    });
+  });
 
   links.forEach((link) => link.addEventListener('click', (event) => {
     const index = links.indexOf(link);
