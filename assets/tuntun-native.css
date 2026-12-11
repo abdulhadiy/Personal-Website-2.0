@@ -84,7 +84,7 @@ body { color:var(--ink); font:14px/24px var(--mono); letter-spacing:0; }
   .native-nav { grid-area:nav; display:flex; gap:clamp(24px,3vw,36px); width:100%; margin:20px 0 0; padding:0 0 16px; overflow-x:auto; overscroll-behavior-x:contain; scroll-padding-inline:4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
   .native-nav::-webkit-scrollbar { display:none; }
   .native-nav a { flex:0 0 auto; }
-  .native-nav a[aria-current="true"]::before { display:block; top:50%; }
+  .native-nav a[aria-current="true"]::before { display:none; }
   .native-reader { width:100%; height:auto; overflow:visible; }
   .tuntun-case .native-reader { flex:initial; width:100%; }
   .tuntun-case .native-sidebar,.tuntun-case .native-reader { height:auto; }
