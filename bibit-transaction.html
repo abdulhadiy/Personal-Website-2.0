@@ -9,129 +9,75 @@
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png?v=20261027-2">
   <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png?v=20261027-2">
   <link rel="manifest" href="assets/favicon/site.webmanifest?v=20261027-2">
-  <link rel="stylesheet" href="assets/tuntun-native.css?v=20261027-11">
+  <script src="assets/site-preferences.js?v=20261207-1"></script>
+  <link rel="stylesheet" href="assets/tuntun-native.css?v=20261120-6">
+  <link rel="stylesheet" href="assets/site-preferences.css?v=20261208-1">
 </head>
 <body class="bibit-page">
   <main class="native-case bibit-case">
     <aside class="native-sidebar" aria-label="case navigation">
-      <a class="native-back" href="index.html" aria-label="back to home"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H2M7 4 2 9l5 5"/></svg><span>bibit transaction</span></a>
+      <a class="native-back" href="index.html" aria-label="back to home"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M16 9H2M7 4 2 9l5 5"/></svg><span data-spring-text>bibit transaction</span></a>
       <nav class="native-nav" aria-label="on this page">
-        <a href="#cover" aria-current="true">cover</a>
-        <a href="#overview">overview</a>
+        <a href="#overview" aria-current="true">overview</a>
+        <a href="#impact">impact</a>
         <a href="#process">process</a>
         <a href="#problem">problem</a>
-        <a href="#solutions">solutions</a>
-        <a href="#impact">impact</a>
+        <a href="#solution">solution</a>
+        <a href="#credit">credit</a>
       </nav>
       <p class="native-read">#3 minutes read</p>
     </aside>
 
     <article class="native-reader" aria-label="bibit transaction case study">
       <div class="native-content">
-        <section class="native-section" id="cover">
-          <figure class="native-figure figma-figure">
-            <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/cover-panel-3x.png" alt="Bibit transaction screen shown on a dotted Figma panel">
-          </figure>
+        <section class="native-section" id="overview">
+          <figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/cover-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/cover-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/cover-3x.png" alt="Bibit transaction page shown on a dotted Figma panel"></figure>
           <div class="native-meta">
             <div><span>role</span><strong>product designer</strong></div>
             <div><span>timeline</span><strong>2022</strong></div>
           </div>
-        </section>
-
-        <section class="native-section" id="overview">
-          <div class="native-heading">
-            <h2>overview</h2>
-            <p>stakeholder feedback revealed key issues on bibit's transaction page, highlighting user pain points after placing investment orders.</p>
-          </div>
-        </section>
-
-        <section class="native-section" id="process">
-          <div class="native-heading">
-            <h2>process</h2>
-            <p>to find the true problems felt by users</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/audit-panel-3x.png" alt="Audit of the existing Bibit transaction screen">
-            </figure>
-            <p class="native-caption">transaction page design audit</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/interview-panel-3x.png" alt="User interview findings shown as notes">
-            </figure>
-            <p class="native-caption">in-depth interview with user</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/cs-insights-panel-3x.png" alt="Customer support insights gathered from support conversations">
-            </figure>
-            <p class="native-caption">gathering insight from cs</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/tracker-panel-3x.png" alt="Transaction funnel data from the product tracker">
-            </figure>
-            <p class="native-caption">gathering data from tracker</p>
-          </div>
-        </section>
-
-        <section class="native-section" id="problem">
-          <div class="native-heading">
-            <h2>problem</h2>
-            <p>59% of users drop off payment on transaction page</p>
-          </div>
-          <figure class="native-figure figma-figure">
-            <img class="figma-panel" src="assets/bibit-transaction/figma/hd/journey-panel-3x.png" alt="Transaction journey from product discovery through payment and settlement">
-            <svg class="figma-outline" viewBox="0 0 773 576" preserveAspectRatio="none" aria-hidden="true"><path d="M4.5 .5H768.5a4 4 0 0 1 4 4v567a4 4 0 0 1-4 4h-764a4 4 0 0 1-4-4v-567a4 4 0 0 1 4-4Z" fill="none" style="stroke:var(--stroke-color);stroke-width:var(--stroke-width);stroke-dasharray:var(--stroke-dash) var(--stroke-gap);stroke-dashoffset:-4.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:var(--stroke-miter-limit);vector-effect:non-scaling-stroke"/></svg>
-          </figure>
-        </section>
-
-        <section class="native-section" id="solutions">
-          <div class="native-heading">
-            <h2>solutions</h2>
-            <p>key interface decisions</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/solution-cta-panel-3x.png" alt="Bibit transaction interface with a prominent call to action">
-            </figure>
-            <p class="native-caption">prominent cta to stimulate user</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/solution-identifier-panel-3x.png" alt="Updated transaction interface with a clearer identifier">
-            </figure>
-            <p class="native-caption">add identifier to adjust new needs</p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/solution-preserve-panel-3x.png" alt="Interface refinement that preserves familiar parts of the transaction flow">
-            </figure>
-            <p class="native-caption">improve not <del>change</del></p>
-          </div>
-          <div class="native-step">
-            <figure class="native-figure figma-figure">
-              <img class="figma-panel figma-panel--bleed" src="assets/bibit-transaction/figma/hd/solution-adjustment-panel-3x.png" alt="Final adjusted Bibit transaction interface">
-            </figure>
-            <p class="native-caption">adjustment new ds</p>
-          </div>
+          <p>Stakeholder feedback revealed key issues on Bibit’s transaction page, highlighting user pain points after placing investment orders.</p>
         </section>
 
         <section class="native-section" id="impact">
-          <div class="native-heading">
-            <h2>impact</h2>
-            <p>improving conversion to directly impact business</p>
-          </div>
+          <div class="native-heading"><h2>impact</h2><p>Improving conversion to directly impact business</p></div>
           <div class="native-stats bibit-impact">
-            <div><span>increase done rate</span><strong>transaction</strong></div>
-            <div><span>boosted</span><strong>revenue streams</strong></div>
+            <div><span>transaction done rate</span><strong>90%</strong></div>
+            <div><span>User Satisfaction Rate</span><strong>80%</strong></div>
           </div>
+          <p class="native-note">#after usability testing</p>
+        </section>
+
+        <section class="native-section" id="process">
+          <div class="native-heading"><h2>process</h2><p>To find the true problems felt by users</p></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/process-before-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/process-before-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/process-before-3x.png" alt="Bibit transaction screen before the redesign"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/process-insights-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/process-insights-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/process-insights-3x.png" alt="User insights about the transaction experience"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/process-cs-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/process-cs-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/process-cs-3x.png" alt="Customer support feedback from Bibit users"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/process-tracker-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/process-tracker-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/process-tracker-3x.png" alt="Transaction funnel data from product analytics"></figure></div>
+        </section>
+
+        <section class="native-section" id="problem">
+          <div class="native-heading"><h2>problem</h2><p>59% of users drop off payment on transaction page</p></div>
+          <figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/problem-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/problem-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/problem-3x.png" alt="Transaction flow from product exploration to settlement, highlighting payment drop-off"></figure>
+        </section>
+
+        <section class="native-section" id="solution">
+          <div class="native-heading"><h2>solutions</h2><p>Key Interface Decisions</p></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/solution-1-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/solution-1-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/solution-1-3x.png" alt="Prominent upload call to action in the transaction interface"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/solution-2-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/solution-2-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/solution-2-3x.png" alt="Clear transaction type and remaining time identifiers"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/solution-3-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/solution-3-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/solution-3-3x.png" alt="Clearer transaction details and status"></figure></div>
+          <div class="native-step"><figure class="native-figure figma-figure"><img class="figma-panel" src="assets/bibit-transaction/figma/reference/solution-4-3x.png" data-theme-light="assets/bibit-transaction/figma/reference/solution-4-3x.png" data-theme-dark="assets/bibit-transaction/figma/dark-mode/solution-4-3x.png" alt="Refined transaction card with a prominent upload action"></figure></div>
+        </section>
+
+        <section class="native-section" id="credit">
+          <div class="native-heading"><h2>credit</h2><p>Thanks to my fellow designer Nela, UX Researcher Mas Pipi, &amp; Design Manager Mas Fer for the great collaboration. Thanks for your time to read this case. <a class="credit-link" data-detail-tip="say hi" href="mailto:abdulhadiy8@gmail.com?subject=hi%20abdul&body=i%20just%20wanted%20to%20ask%20if%20there%20might%20be%20an%20opportunity%20to%20collaborate.">lets connect</a></p></div>
         </section>
       </div>
     </article>
   </main>
-  <script src="assets/tuntun-native.js?v=20261027-2"></script>
-  <script src="assets/site-sounds.js?v=20261028-8"></script>
+  <script src="assets/portfolio-motion.bundle.js"></script>
+  <script src="assets/tuntun-native.js?v=20261110-1"></script>
+  <script src="assets/site-sounds.js?v=20261119-3"></script>
+  <script src="assets/detail-hover.js?v=20261112-1"></script>
 </body>
 </html>

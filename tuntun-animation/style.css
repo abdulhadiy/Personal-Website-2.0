@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #080812; color: #f5f4f6; font-family: Inter, Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body { padding: 20px clamp(16px, 3vw, 48px) 18px; }
+main { width: min(1440px, 100%); margin: 0 auto; }
+.topline, .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.topline { min-height: 42px; margin-bottom: 14px; }
+.topline div:first-child { display: flex; align-items: baseline; gap: 14px; }
+.topline strong { font-size: 16px; letter-spacing: -.04em; }
+.topline span, .format, .toolbar p, .note { color: #9b99a8; font-size: 12px; }
+.format { text-align: right; }
+.stage-wrap { width: 100%; overflow: hidden; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: #10101b; box-shadow: 0 28px 100px rgba(40, 20, 120, .24); }
+canvas { display: block; width: 100%; height: auto; }
+.toolbar { min-height: 56px; }
+.toolbar p { margin: 0; }
+button { border: 0; border-radius: 8px; background: #6228f7; color: white; padding: 12px 18px; font: 600 13px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor: pointer; transition: background .2s, transform .2s; }
+button:hover:not(:disabled) { background: #7340ff; transform: translateY(-1px); }
+button:disabled { cursor: wait; opacity: .62; }
+.note { margin: 0; font-size: 11px; }
+@media (max-width: 680px) { body { padding: 12px; } .topline span { display: none; } .topline, .toolbar { align-items: flex-start; } .toolbar { flex-direction: column; padding: 12px 0; } }

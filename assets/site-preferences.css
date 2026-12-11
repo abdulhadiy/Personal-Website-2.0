@@ -1,0 +1,169 @@
+:where(*, *::before, *::after) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable=""],
+[contenteditable="true"],
+[contenteditable="plaintext-only"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+:root {
+  color-scheme: light;
+  --site-canvas: #fff;
+  --site-surface: #fafafa;
+  --site-ink: #000;
+  --site-muted: #6e6f73;
+  --site-stroke: #e0e0e0;
+  --site-tooltip-bg: #fff;
+  --site-tooltip-ink: #000;
+  --site-lock-tint: rgba(250,250,250,.82);
+  --site-keycap-pressed: #e0e0e0;
+  --site-keycap-pressed-ink: #fafafa;
+}
+
+:root[data-site-theme="dark"] {
+  color-scheme: dark;
+  --site-canvas: #101215;
+  --site-surface: #101215;
+  --site-ink: #f9fafb;
+  --site-muted: #c2cbd6;
+  --site-stroke: #212121;
+  --site-tooltip-bg: #000;
+  --site-tooltip-ink: #f9fafb;
+  --site-lock-tint: rgba(16,18,21,.84);
+  --site-keycap-pressed: #c4cbd5;
+  --site-keycap-pressed-ink: #101215;
+}
+
+.site-footer {
+  color: var(--site-muted);
+  font: 400 14px/normal var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  text-transform: lowercase;
+}
+
+.site-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+.site-setting {
+  position: relative;
+  display: inline-block;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 16px/32px var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  text-transform: lowercase;
+  cursor: pointer;
+}
+
+.site-setting__label {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 12%;
+  text-underline-offset: 2px;
+}
+
+.site-setting__shortcut {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 2px 2px;
+  border: 2px solid var(--site-stroke);
+  border-bottom-width: 4px;
+  background: transparent;
+  color: var(--site-muted);
+  font: 400 16px/1 var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  text-transform: lowercase;
+  vertical-align: middle;
+  transition: background-color 100ms ease, color 100ms ease, transform 100ms ease, border-bottom-width 100ms ease;
+}
+
+.site-setting__shortcut.is-pressed {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+  background: var(--site-keycap-pressed);
+  color: var(--site-keycap-pressed-ink);
+}
+
+.site-setting[data-site-setting="sound"][aria-pressed="false"] .site-setting__label {
+  text-decoration-line: line-through;
+  text-decoration-style: solid;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0;
+}
+
+.site-setting:hover,
+.site-setting:focus-visible { color: var(--site-ink); }
+.site-setting:focus-visible { outline: none; }
+
+.hover-tooltip {
+  position: fixed;
+  z-index: 110;
+  padding: 2px 4px;
+  border-radius: 1px;
+  background: var(--site-tooltip-bg);
+  color: var(--site-tooltip-ink);
+  box-shadow: 0 1px 2px rgba(0,0,0,.16);
+  font: 400 14px/17px var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  text-transform: lowercase;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+}
+
+.hover-tooltip.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.site-settings__separator {
+  color: var(--site-muted);
+  font: 400 14px/normal Outfit, Arial, sans-serif;
+}
+
+.site-settings__continue {
+  color: var(--site-muted);
+  font: 400 14px/normal var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+}
+
+.site-footer--floating { position: fixed; z-index: 100; right: max(24px,env(safe-area-inset-right)); bottom: max(24px,env(safe-area-inset-bottom)); }
+
+@media (hover: none), (pointer: coarse) {
+  .hover-tooltip { display: none; }
+}
+
+@media (max-width: 480px) {
+  .site-settings { gap: 6px; }
+  .site-setting { font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-tooltip,
+  .site-setting__shortcut { transition: none; }
+}

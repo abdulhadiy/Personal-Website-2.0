@@ -10,8 +10,10 @@
     <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon/favicon-16x16.png?v=20261027-2">
     <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png?v=20261027-2">
     <link rel="manifest" href="assets/favicon/site.webmanifest?v=20261027-2">
+    <script src="assets/site-preferences.js?v=20261207-1"></script>
+    <link rel="stylesheet" href="assets/site-preferences.css?v=20261208-1">
     <style>
-      :root { --canvas:#fff; --surface:#fafafa; --ink:#000; --muted:#6e6f73; --dash:#e0e0e0; --mono:"Berkeley Mono Trial","Berkeley Mono","SFMono-Regular","Roboto Mono",Menlo,Monaco,Consolas,monospace; }
+      :root { --canvas:var(--site-canvas); --surface:var(--site-surface); --ink:var(--site-ink); --muted:var(--site-muted); --dash:var(--site-stroke); --mono:"Berkeley Mono Trial","Berkeley Mono","SFMono-Regular","Roboto Mono",Menlo,Monaco,Consolas,monospace; }
       * { box-sizing:border-box; }
       html, body { min-width:320px; min-height:100%; margin:0; background:var(--surface); }
       body { color:var(--ink); font-family:var(--mono); font-weight:400; text-transform:lowercase; -webkit-font-smoothing:antialiased; }
@@ -24,8 +26,10 @@
       .profile-content { width:470px; display:flex; flex-direction:column; gap:40px; }
       .identity, .brand, .section { display:flex; flex-direction:column; gap:8px; }
       .brand-mark { width:24px; height:24px; display:block; position:relative; padding:0; border:0; background:transparent; cursor:pointer; }
-      .brand-logo { position:absolute; inset:0; display:block; width:24px; height:24px; object-fit:contain; }
+      .brand-logo { position:absolute; inset:0; display:block; width:24px; height:24px; object-fit:contain; transform:rotate(0deg); transform-origin:center; transition:transform 220ms cubic-bezier(.2,.8,.2,1); }
       .brand-status { position:absolute; z-index:1; top:-8px; right:-8px; display:block; width:16px; height:16px; opacity:0; transform:scale(.7) rotate(-20deg); transform-origin:center; transition:opacity 140ms ease, transform 180ms cubic-bezier(.2,.8,.2,1); }
+      .brand-click-text { position:absolute; z-index:3; top:-11px; left:12px; padding:2px 4px; border-radius:1px; background:var(--site-tooltip-bg); color:var(--site-tooltip-ink); box-shadow:0 1px 2px rgba(0,0,0,.16); font:400 14px/17px var(--mono); text-transform:lowercase; white-space:nowrap; pointer-events:none; opacity:0; visibility:hidden; transform:translateY(2px); transition:opacity 140ms ease,transform 140ms ease,visibility 140ms ease; }
+      .brand-mark.is-clicked .brand-click-text { opacity:1; visibility:visible; transform:translateY(0); }
       .site-loader { position:fixed; z-index:100; inset:0; display:grid; place-items:center; background:var(--surface); border-radius:0 0 12px 12px; transition:opacity 260ms ease; }
       .site-loader.is-leaving { pointer-events:none; }
       .loader-mark { position:fixed; z-index:101; width:24px; height:24px; transition:left 500ms cubic-bezier(.65,0,.25,1), top 500ms cubic-bezier(.65,0,.25,1), opacity 180ms ease; }
@@ -36,6 +40,7 @@
       h1 { font-size:16px; line-height:32px; font-weight:400; letter-spacing:0; text-transform:lowercase; }
       .role, .section-label, .continue { font-size:14px; line-height:normal; font-weight:400; }
       .role, .continue, .links { color:var(--muted); }
+      .role-section .role { width:470px; font-size:16px; line-height:24px; }
       h1, .role, .section-label, .separator, .continue, .etc { cursor:default; }
       .section { width:470px; text-transform:lowercase; } .section-label { color:var(--ink); }
       .links { width:470px; display:flex; flex-wrap:wrap; align-items:center; column-gap:8px; row-gap:0; }
@@ -45,19 +50,21 @@
       .continue { text-align:left; }
       .no-underline { text-decoration:none !important; }
       .etc { display:inline-block; min-height:32px; font-size:16px; line-height:32px; color:var(--muted); cursor:default; }
-      .profile-content .identity, .profile-content .section-label, .profile-content .links > *, .profile-content .continue { transition:filter 180ms ease, color 180ms ease, opacity 180ms ease; }
+      .profile-content .identity, .profile-content .section-label, .profile-content .links > *, .profile-content .site-settings > * { transition:filter 180ms ease, color 180ms ease, opacity 180ms ease; }
       .profile-content.is-logo-hovering .brand-status { opacity:1; transform:scale(1) rotate(0deg); animation:loading-spin 1s linear infinite; }
       @keyframes loading-spin { to { transform:scale(1) rotate(360deg); } }
-      .profile-content.is-hovering .identity, .profile-content.is-hovering .section-label, .profile-content.is-hovering .links > :not(.is-active), .profile-content.is-hovering .continue { filter:blur(1px); }
+      .profile-content.is-hovering .identity, .profile-content.is-hovering .section-label, .profile-content.is-hovering .role, .profile-content.is-hovering .links > :not(.is-active), .profile-content.is-hovering .site-settings > :not(.is-active) { filter:blur(1px); }
       .profile-content.is-hovering [data-state].is-active { color:var(--ink); filter:none; }
-      .hover-tooltip { position:fixed; z-index:10; padding:2px 4px; border-radius:1px; background:#fff; color:#000; box-shadow:0 1px 2px rgba(0,0,0,.16); font:400 14px/17px var(--mono); text-transform:lowercase; pointer-events:none; opacity:0; transform:translateY(-2px); transition:opacity 140ms ease, transform 140ms ease; }
+      .hover-tooltip { position:fixed; z-index:110; padding:2px 4px; border-radius:1px; background:var(--site-tooltip-bg); color:var(--site-tooltip-ink); box-shadow:0 1px 2px rgba(0,0,0,.16); font:400 14px/17px var(--mono); text-transform:lowercase; pointer-events:none; opacity:0; transform:translateY(-2px); transition:opacity 140ms ease, transform 140ms ease; }
       .hover-tooltip.is-visible { opacity:1; transform:translateY(0); }
       .artwork { display:flex; align-items:center; min-height:748px; }
-      .pattern-frame { width:470px; height:574px; position:relative; overflow:visible; }
+      .pattern-frame { width:470px; height:498px; position:relative; overflow:visible; }
+      .dot-grid-warp-canvas { position:fixed; inset:0; z-index:90; width:100vw; height:100vh; pointer-events:none !important; }
       .pattern-clip { position:absolute; inset:0; overflow:hidden; border-radius:4px; }
       .frame-outline { position:absolute; z-index:2; top:-1px; left:-1px; width:calc(100% + 2px); height:calc(100% + 2px); overflow:visible; pointer-events:none; }
       .frame-outline rect { fill:none; stroke:var(--dash); stroke-width:1; stroke-dasharray:12 12; stroke-linecap:butt; }
       .pattern { width:944px; height:708px; position:relative; left:50%; transform:translateX(-50%); opacity:.8; background:url("assets/pattern.svg") center top / 944px 708px no-repeat; }
+      :root[data-site-theme="dark"] .pattern { filter:brightness(0) invert(1); opacity:.06; }
       .case-display { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
       .case-asset { position:absolute; display:block; max-width:none; opacity:0; transform:translateY(8px) scale(.985); transition:opacity 180ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
       .case-display[data-case="case-1"] .case-asset[data-case="case-1"], .case-display[data-case="case-2"] .case-asset[data-case="case-2"], .case-display[data-case="case-3"] .case-asset[data-case="case-3"], .case-display[data-case="case-4"] .case-asset[data-case="case-4"] { opacity:1; transform:translateY(0) scale(1); }
@@ -66,6 +73,8 @@
       .case-asset[data-case="case-4"] { width:400px; height:264px; object-fit:contain; }
       .case-display[data-case="experience-1"] .case-asset[data-case="experience-1"], .case-display[data-case="experience-2"] .case-asset[data-case="experience-2"], .case-display[data-case="experience-3"] .case-asset[data-case="experience-3"], .case-display[data-case="experience-4"] .case-asset[data-case="experience-4"] { opacity:1; transform:translateY(0) scale(1); }
       .case-asset[data-case="experience-1"], .case-asset[data-case="experience-2"], .case-asset[data-case="experience-3"], .case-asset[data-case="experience-4"] { width:220px; height:auto; object-fit:contain; }
+      video.case-asset[data-case^="experience-"] { top:50%; left:calc(50% - .5px); width:1019px; height:574px; border-radius:12px; object-fit:cover; object-position:center; transform:translate(-50%,-50%) translateY(8px) scale(.985); transition:opacity 180ms ease; }
+      .case-display[data-case="experience-1"] video.case-asset[data-case="experience-1"], .case-display[data-case="experience-2"] video.case-asset[data-case="experience-2"], .case-display[data-case="experience-3"] video.case-asset[data-case="experience-3"] { opacity:1; transform:translate(-50%,-50%); }
       .case-display[data-case="connect-1"] .case-asset[data-case="connect-1"], .case-display[data-case="connect-2"] .case-asset[data-case="connect-2"], .case-display[data-case="connect-3"] .case-asset[data-case="connect-3"], .case-display[data-case="connect-4"] .case-asset[data-case="connect-4"] { opacity:1; transform:translateY(0) scale(1); }
       /* Foreground-only exports from the matching Figma hover states. */
       .case-asset[data-case="connect-1"] { width:360px; height:182px; border-radius:12px; }
@@ -76,24 +85,23 @@
       .case-asset[data-case="connect-4"] { top:calc(50% + 48.8px); left:50%; width:360px; height:561px; object-fit:cover; object-position:top; border-radius:12px; transform:translate(-50%,-50%); }
       .case-display[data-case="connect-4"] .case-asset[data-case="connect-4"] { transform:translate(-50%,-50%); }
       @media (max-width:1100px) { .website { padding-inline:20px; } }
-      @media (max-width:780px) { .page { min-height:100svh; padding:8px; } .website { min-height:calc(100svh - 16px); grid-template-columns:minmax(0,510px); justify-content:center; padding:0 20px 32px; border-radius:12px; } .column { width:100%; max-width:510px; padding:0; } .profile { min-height:0; padding:72px 0 48px; } .profile-content, .section, .links { width:100%; } .artwork { min-height:0; } .pattern-frame { width:100%; height:min(574px,110vw); } }
+      @media (max-width:780px) { .page { min-height:100svh; padding:8px; } .website { min-height:calc(100svh - 16px); grid-template-columns:minmax(0,510px); justify-content:center; padding:0 20px 32px; border-radius:12px; } .column { width:100%; max-width:510px; padding:0; } .profile { min-height:0; padding:72px 0 48px; } .profile-content, .section, .links { width:100%; } .artwork { display:none; } }
       @media (prefers-reduced-motion:reduce) { .website, .site-loader, .loader-mark, .loader-spinner { transition-duration:1ms !important; animation-duration:1ms !important; } }
       @media (max-width:380px) { .links a, .links button { font-size:15px; } }
     </style>
   </head>
   <body>
-    <div class="site-loader" id="site-loader" aria-label="loading website"><div class="loader-mark" id="loader-mark"><img src="assets/logo-provided.svg" alt="" /><img class="loader-spinner" src="assets/status-hover.svg" alt="" /></div></div>
+    <div class="site-loader" id="site-loader" aria-label="loading website"><div class="loader-mark" id="loader-mark"><img src="assets/logo-provided.svg" alt="" data-site-logo /><img class="loader-spinner" src="assets/status-hover.svg" alt="" /></div></div>
     <main class="page">
       <section class="website" aria-label="Abdul Hadiy personal website">
         <div class="column profile"><div class="profile-content">
-          <header class="identity"><div class="brand"><button class="brand-mark" type="button" data-state="avatar" aria-label="abdul hadiy"><img class="brand-logo" src="assets/logo-provided.svg" alt="" /><img class="brand-status" src="assets/status-hover.svg" alt="" /></button><h1>abdul hadiy</h1></div><p class="role">product designer</p></header>
-          <section class="section"><p class="section-label">product</p><div class="links"><button type="button" data-state="product-1" data-tip="get started">product 1</button><span class="separator">•</span><button type="button" data-state="product-2" data-tip="get started">product 2</button></div></section>
-          <section class="section"><p class="section-label">experience</p><div class="links"><a data-state="experience-1" data-tip="learn more" href="https://www.tuntun.co.id/id" target="_blank" rel="noreferrer">Tuntun</a><span class="separator">•</span><a data-state="experience-2" data-tip="learn more" href="https://stockbit.com" target="_blank" rel="noreferrer">Stockbit</a><span class="separator">•</span><a data-state="experience-3" data-tip="learn more" href="https://bibit.id" target="_blank" rel="noreferrer">Bibit</a><span class="separator">•</span><a data-state="experience-4" data-tip="learn more" href="https://kulina.id" target="_blank" rel="noreferrer">Kulina</a></div></section>
-          <section class="section"><p class="section-label">project</p><div class="links"><a data-state="case-1" data-tip="read now" href="tuntun-0-to-1.html">tuntun 0 to 1</a><span class="separator">•</span><a data-state="case-2" data-tip="read now" href="bibit-transaction.html">bibit transaction</a><span class="separator">•</span><button type="button" data-state="case-3" data-tip="request access">bibit stocks</button><span class="separator">•</span><a data-state="case-4" data-tip="learn more" href="https://www.greatgiantfoods.com/id" target="_blank" rel="noopener noreferrer">great giant foods gis</a><span class="separator">•</span><span class="etc">etc</span></div></section>
-          <section class="section"><p class="section-label">connect</p><div class="links"><a data-state="connect-1" data-tip="say hi" href="mailto:abdulhadiy8@gmail.com?subject=hi%20abdul&body=i%20just%20wanted%20to%20ask%20if%20there%20might%20be%20an%20opportunity%20to%20collaborate.">email</a><span class="separator">•</span><a data-state="connect-2" data-tip="lets connect" href="https://www.linkedin.com/in/abdul-hadiy/" target="_blank" rel="noreferrer">linkedin</a><span class="separator">•</span><a data-state="connect-3" data-tip="lets connect" href="https://www.threads.com/@abdulhadiydf" target="_blank" rel="noreferrer">threads</a><span class="separator">•</span><a data-state="connect-4" data-tip="read now" href="https://drive.google.com/file/d/1Gm-PpruGdnJFf8X07bQcfQEOWYCpLDvC/view?usp=sharing" target="_blank" rel="noreferrer">resume</a></div></section>
-          <p class="continue">つづく</p>
+          <header class="identity"><div class="brand"><button class="brand-mark" type="button" data-state="avatar" aria-label="abdul hadiy" aria-expanded="false"><img class="brand-logo" src="assets/logo-provided.svg" alt="" data-site-logo /><img class="brand-status" src="assets/status-hover.svg" alt="" /><span class="brand-click-text" aria-hidden="true">55555</span></button><h1 data-spring-text>abdul hadiy</h1></div></header>
+          <section class="section role-section"><p class="role">design engineer with 6+ years of experience designing digital products</p><div class="links"><a data-state="connect-1" data-tip="say hi" href="mailto:abdulhadiy8@gmail.com?subject=hi%20abdul&body=i%20just%20wanted%20to%20ask%20if%20there%20might%20be%20an%20opportunity%20to%20collaborate.">email</a><span class="separator">•</span><a data-state="connect-2" data-tip="professional side" href="https://www.linkedin.com/in/abdul-hadiy/" target="_blank" rel="noreferrer">linkedin</a><span class="separator">•</span><a data-state="connect-3" data-tip="personal side" href="https://www.threads.com/@abdulhadiydf" target="_blank" rel="noreferrer">threads</a></div></section>
+          <section class="section"><p class="section-label">experience</p><div class="links"><a data-state="experience-1" data-tip="invest with guidance" href="https://www.tuntun.co.id/id" target="_blank" rel="noreferrer">tuntun</a><span class="separator">•</span><a data-state="experience-2" data-tip="for serious stock traders" href="https://stockbit.com" target="_blank" rel="noreferrer">stockbit</a><span class="separator">•</span><a data-state="experience-3" data-tip="grow together" href="https://bibit.id" target="_blank" rel="noreferrer">bibit</a><span class="separator">•</span><span class="etc">etc</span></div></section>
+          <section class="section"><p class="section-label">works</p><div class="links"><a data-state="case-1" data-tip="IDR 3T+ Transaction" href="tuntun-0-to-1.html">tuntun 0 to 1</a><span class="separator">•</span><a data-state="case-2" data-tip="90% done rate" href="bibit-transaction.html">bibit transaction</a><span class="separator">•</span><a data-state="case-3" data-tip="+32% User growth" href="bibit-stocks.html">bibit stock</a><span class="separator">•</span><a data-state="case-4" data-tip="Save IDR 2B\Plantation Cycle" href="https://www.greatgiantfoods.com/id" target="_blank" rel="noopener noreferrer">great giant foods gis</a><span class="separator">•</span><span class="etc">etc</span></div></section>
+          <footer class="site-footer"><div class="site-settings" aria-label="website settings"><button class="site-setting" type="button" data-site-setting="sound" data-state="setting-sound" data-tip="turn on" aria-pressed="false" aria-describedby="hover-tooltip"><span class="site-setting__label">sound</span></button><kbd class="site-setting__shortcut" data-site-shortcut="s" aria-hidden="true">s</kbd><span class="site-settings__separator" aria-hidden="true">•</span><button class="site-setting" type="button" data-site-setting="theme" data-state="setting-theme" data-tip="switch light" aria-pressed="true" aria-describedby="hover-tooltip"><span class="site-setting__label">dark</span></button><kbd class="site-setting__shortcut" data-site-shortcut="m" aria-hidden="true">m</kbd><span class="site-settings__separator" aria-hidden="true">•</span><span class="site-settings__continue">つづく</span></div></footer>
         </div></div>
-        <div class="column artwork" aria-hidden="true"><div class="pattern-frame"><div class="pattern-clip"><div class="pattern"></div><div class="case-display" id="case-display"><img class="case-asset" data-case="case-1" src="assets/case-tuntun.png" alt="" /><img class="case-asset" data-case="case-2" src="assets/case-bibit-transaction.png" alt="" /><img class="case-asset" data-case="case-3" src="assets/case-bibit-stocks.png" alt="" /><img class="case-asset" data-case="case-4" src="assets/case-ggf.png" alt="" /><img class="case-asset" data-case="experience-1" src="assets/exp-logo-tuntun.png" alt="Tuntun" /><img class="case-asset" data-case="experience-2" src="assets/exp-logo-stockbit.png" alt="Stockbit" /><img class="case-asset" data-case="experience-3" src="assets/exp-logo-bibit.png" alt="Bibit" /><img class="case-asset" data-case="experience-4" src="assets/exp-logo-kulina.png" alt="Kulina" /><img class="case-asset" data-case="connect-1" src="assets/connect-email.png" alt="Email" /><img class="case-asset" data-case="connect-2" src="assets/connect-linkedin-hover.png" alt="LinkedIn" /><img class="case-asset" data-case="connect-3" src="assets/connect-threads-hover.png" alt="Threads" /><img class="case-asset" data-case="connect-4" src="assets/connect-resume.png" alt="Resume" /></div></div><svg class="frame-outline" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="4" /></svg></div></div>
+        <div class="column artwork" aria-hidden="true"><div class="pattern-frame"><div class="pattern-clip"><div class="pattern"></div><div class="case-display" id="case-display"><img class="case-asset" data-case="case-1" src="assets/case-tuntun.png" alt="" /><img class="case-asset" data-case="case-2" src="assets/case-bibit-transaction.png" alt="" /><img class="case-asset" data-case="case-3" src="assets/case-bibit-stocks.png" alt="" /><img class="case-asset" data-case="case-4" src="assets/case-ggf.png" alt="" /><video class="case-asset" data-case="experience-1" src="assets/tuntun-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-2" src="assets/stockbit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-3" src="assets/bibit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><img class="case-asset" data-case="experience-4" src="assets/exp-logo-kulina.png" alt="Kulina" /><img class="case-asset" data-case="connect-1" src="assets/connect-email.png" alt="Email" /><img class="case-asset" data-case="connect-2" src="assets/connect-linkedin-hover.png" alt="LinkedIn" /><img class="case-asset" data-case="connect-3" src="assets/connect-threads-hover.png" alt="Threads" /><img class="case-asset" data-case="connect-4" src="assets/connect-resume.png" alt="Resume" /></div></div><svg class="frame-outline" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="4" /></svg></div></div>
       </section>
     </main>
     <div class="hover-tooltip" id="hover-tooltip" role="status"></div>
@@ -111,27 +119,33 @@
       window.addEventListener('load', () => window.setTimeout(finishLoading, 900), { once:true });
       const content = document.querySelector('.profile-content');
       const caseDisplay = document.getElementById('case-display');
+      const experienceVideos = [...caseDisplay.querySelectorAll('video.case-asset[data-case^="experience-"]')];
       const tooltip = document.getElementById('hover-tooltip');
-      let lastPointerPosition = null;
+      const stateItems = [...document.querySelectorAll('[data-state]')];
+      const returnDefaultKey = 'portfolio-return-default';
+      const hoverPointer = window.matchMedia('(hover: hover) and (pointer: fine)');
       let restorePointerPosition = null;
       let suppressRestoredHover = false;
       let hoverItem = null;
       let focusItem = null;
       let activeItem = null;
-      const rememberPointer = (event) => {
-        if (Number.isFinite(event?.clientX) && Number.isFinite(event?.clientY)) {
-          lastPointerPosition = { x:event.clientX, y:event.clientY };
-        }
-      };
+      try { window.sessionStorage.removeItem('portfolio-return-hover'); } catch {}
       const allowPointerHover = (event) => {
         if (!suppressRestoredHover) return true;
         if (!Number.isFinite(event?.clientX) || !Number.isFinite(event?.clientY)) return false;
-        const moved = !restorePointerPosition || Math.abs(event.clientX - restorePointerPosition.x) > 1 || Math.abs(event.clientY - restorePointerPosition.y) > 1;
+        // Ignore the browser's synthetic re-hover after clearing a CTA or returning
+        // from a detail page. Resume hover only after the pointer moves on this page.
+        if (!restorePointerPosition) {
+          restorePointerPosition = { x:event.clientX, y:event.clientY };
+          return false;
+        }
+        const moved = Math.abs(event.clientX - restorePointerPosition.x) > 1 || Math.abs(event.clientY - restorePointerPosition.y) > 1;
         if (!moved) return false;
         suppressRestoredHover = false;
         return true;
       };
       const resetHoverState = () => {
+        experienceVideos.forEach((video) => video.pause());
         hoverItem = null;
         focusItem = null;
         activeItem = null;
@@ -143,6 +157,7 @@
       };
       const move = (event) => { tooltip.style.left = `${event.clientX + 12}px`; tooltip.style.top = `${event.clientY + 20}px`; };
       const renderActiveItem = (item, event) => {
+        experienceVideos.forEach((video) => video.pause());
         document.querySelectorAll('[data-state].is-active').forEach((active) => {
           if (active !== item) active.classList.remove('is-active');
         });
@@ -158,13 +173,28 @@
           return;
         }
         content.classList.add('is-hovering');
-        if (item.dataset.state.startsWith('case-') || item.dataset.state.startsWith('experience-') || item.dataset.state.startsWith('connect-')) caseDisplay.dataset.case = item.dataset.state;
+        if (item.dataset.state.startsWith('case-') || item.dataset.state.startsWith('experience-')) caseDisplay.dataset.case = item.dataset.state;
+        const activeVideo = experienceVideos.find((video) => video.dataset.case === item.dataset.state);
+        if (activeVideo) activeVideo.play().catch(() => {});
         tooltip.textContent = item.dataset.tip || 'open';
         tooltip.classList.add('is-visible');
         if (event) move(event);
       };
+      const markDefaultOnReturn = (item) => {
+        if (!(item instanceof HTMLAnchorElement) || item.target === '_blank' || item.hasAttribute('download')) return;
+        let destination;
+        try { destination = new URL(item.href, window.location.href); } catch { return; }
+        if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) return;
+        try { window.sessionStorage.setItem(returnDefaultKey, String(Date.now())); } catch {}
+      };
+      const takeReturnDefault = () => {
+        try {
+          const timestamp = Number(window.sessionStorage.getItem(returnDefaultKey));
+          window.sessionStorage.removeItem(returnDefaultKey);
+          return Number.isFinite(timestamp) && timestamp > 0 && Date.now() - timestamp < 30 * 60 * 1000;
+        } catch { return false; }
+      };
       const show = (item, event, source) => {
-        rememberPointer(event);
         if (source === 'pointer') {
           hoverItem = item;
           if (focusItem !== item) focusItem = null;
@@ -178,42 +208,46 @@
         const nextItem = hoverItem || focusItem;
         if (activeItem !== nextItem) renderActiveItem(nextItem, null);
       };
-      document.querySelectorAll('[data-state]').forEach((item) => {
-        item.addEventListener('mouseenter', (event) => { if (allowPointerHover(event)) show(item, event, 'pointer'); });
+      stateItems.forEach((item) => {
+        item.addEventListener('mouseenter', (event) => { if (hoverPointer.matches && allowPointerHover(event)) show(item, event, 'pointer'); });
         item.addEventListener('mousemove', (event) => {
-          if (!allowPointerHover(event)) return;
-          rememberPointer(event);
+          if (!hoverPointer.matches || !allowPointerHover(event)) return;
           if (hoverItem === item && activeItem === item) move(event);
           else show(item, event, 'pointer');
         });
-        item.addEventListener('mouseleave', () => { if (!suppressRestoredHover) hide(item, 'pointer'); });
+        item.addEventListener('mouseleave', () => { if (hoverPointer.matches && !suppressRestoredHover) hide(item, 'pointer'); });
         item.addEventListener('focus', () => { if (!suppressRestoredHover) show(item, null, 'focus'); });
         item.addEventListener('blur', () => { if (!suppressRestoredHover) hide(item, 'focus'); });
-        item.addEventListener('click', resetHoverState);
       });
+      document.addEventListener('click', (event) => {
+        const item = event.target instanceof Element ? event.target.closest('[data-state]') : null;
+        if (!item) return;
+        markDefaultOnReturn(item);
+        restorePointerPosition = event.detail > 0 && Number.isFinite(event.clientX) && Number.isFinite(event.clientY)
+          ? { x:event.clientX, y:event.clientY }
+          : null;
+        suppressRestoredHover = true;
+        resetHoverState();
+      }, true);
       document.addEventListener('mousemove', (event) => {
+        if (!hoverPointer.matches) return;
         if (suppressRestoredHover) allowPointerHover(event);
-        rememberPointer(event);
       }, true);
       document.addEventListener('keydown', () => { suppressRestoredHover = false; }, true);
-      window.addEventListener('pagehide', resetHoverState);
-      window.addEventListener('pageshow', (event) => {
-        if (!event.persisted) return;
+      window.addEventListener('pagehide', () => {
         resetHoverState();
-        restorePointerPosition = lastPointerPosition ? { ...lastPointerPosition } : null;
-        suppressRestoredHover = true;
       });
-      const bibitStocksBtn = document.querySelector('[data-state="case-3"]');
-      if (bibitStocksBtn) {
-        bibitStocksBtn.addEventListener('click', () => {
-          const subject = encodeURIComponent('hi abdul');
-          const body = encodeURIComponent('I’d love to read the Bibit Stock case study');
-          window.setTimeout(() => {
-            window.location.href = `mailto:abdulhadiy8@gmail.com?subject=${subject}&body=${body}`;
-          }, 120);
-        });
-      }
+      window.addEventListener('pageshow', (event) => {
+        const returnedFromDetail = takeReturnDefault();
+        if (event.persisted || returnedFromDetail) resetHoverState();
+        restorePointerPosition = null;
+        suppressRestoredHover = event.persisted || returnedFromDetail;
+      });
+
     </script>
-    <script src="assets/site-sounds.js?v=20261028-8"></script>
+    <script src="assets/portfolio-motion.bundle.js"></script>
+    <script src="assets/dot-grid-warp.js?v=20261029-2"></script>
+    <script src="assets/site-sounds.js?v=20261119-3"></script>
+    <script src="assets/logo-click.js?v=20261119-1"></script>
   </body>
 </html>

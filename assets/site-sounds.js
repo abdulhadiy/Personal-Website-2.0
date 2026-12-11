@@ -2,10 +2,16 @@
   const scriptUrl = document.currentScript?.src;
   if (!scriptUrl) return;
 
-  const soundUrl = (file) => new URL(`sounds/${file}?v=20261028-8`, scriptUrl).href;
+  const soundUrl = (file) => {
+    const url = new URL(`sounds/${file}`, scriptUrl);
+    if (!url.search) url.searchParams.set('v', '20261028-8');
+    return url.href;
+  };
   const hoverSound = new Audio(soundUrl('hover.mp3'));
   const clickSound = new Audio(soundUrl('click.mp3'));
   const scrollSound = new Audio(soundUrl('scroll.mp3'));
+  const siteSounds = [hoverSound, clickSound, scrollSound];
+  const mobileView = window.matchMedia('(max-width: 780px)');
   const interactiveSelector = 'a[href], button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"]), input[type="button"], input[type="submit"], input[type="reset"]';
   const navigationSoundDelay = 120;
   const scrollStartCooldown = 250;
@@ -16,6 +22,7 @@
   let scrollStopTimer;
   let scrollFadeFrame = 0;
   let scrollFadeTarget = scrollSoundVolume;
+  let removeScrollListeners = [];
 
   hoverSound.preload = 'auto';
   clickSound.preload = 'auto';
@@ -27,6 +34,7 @@
   const findInteractive = (target) => target instanceof Element ? target.closest(interactiveSelector) : null;
 
   const play = (audio) => {
+    if (window.siteSettings?.soundEnabled === false) return;
     if (!audio.paused) {
       audio.pause();
       audio.currentTime = 0;
@@ -73,6 +81,7 @@
   }, true);
 
   const handleScrollActivity = () => {
+    if (!window.siteSettings?.soundEnabled || mobileView.matches) return;
     const now = performance.now();
     window.clearTimeout(scrollStopTimer);
 
@@ -95,14 +104,60 @@
     }, scrollStopDelay);
   };
 
-  document.addEventListener('wheel', handleScrollActivity, { capture: true, passive: true });
-  document.addEventListener('touchmove', handleScrollActivity, { capture: true, passive: true });
-  document.addEventListener('scroll', handleScrollActivity, { capture: true, passive: true });
+  const enableScrollSound = () => {
+    if (!window.siteSettings?.soundEnabled || mobileView.matches || removeScrollListeners.length) return;
+    const options = { capture: true, passive: true };
+    document.addEventListener('wheel', handleScrollActivity, options);
+    document.addEventListener('touchmove', handleScrollActivity, options);
+    document.addEventListener('scroll', handleScrollActivity, options);
+    removeScrollListeners = [
+      () => document.removeEventListener('wheel', handleScrollActivity, options),
+      () => document.removeEventListener('touchmove', handleScrollActivity, options),
+      () => document.removeEventListener('scroll', handleScrollActivity, options)
+    ];
+  };
+
+  const disableScrollSound = () => {
+    removeScrollListeners.forEach((remove) => remove());
+    removeScrollListeners = [];
+    window.clearTimeout(scrollStopTimer);
+    if (scrollFadeFrame) cancelAnimationFrame(scrollFadeFrame);
+    scrollFadeFrame = 0;
+    scrollFadeTarget = scrollSoundVolume;
+    if (!scrollSound.paused) {
+      scrollSound.pause();
+      scrollSound.currentTime = 0;
+    }
+    scrollSound.volume = scrollSoundVolume;
+  };
+
+  const syncScrollSound = () => {
+    if (!window.siteSettings?.soundEnabled || mobileView.matches) disableScrollSound();
+    else enableScrollSound();
+  };
+
+  if (mobileView.addEventListener) mobileView.addEventListener('change', syncScrollSound);
+  else mobileView.addListener(syncScrollSound);
+  syncScrollSound();
+  window.addEventListener('site-settings-change', syncScrollSound);
+  window.addEventListener('site-settings-change', (event) => {
+    if (event.detail?.soundEnabled === false) {
+      siteSounds.forEach((audio) => {
+        // Let the click that switches sound off finish like every other CTA click.
+        if (audio === clickSound && event.detail?.source === 'sound') return;
+        audio.pause();
+        audio.currentTime = 0;
+      });
+    } else if (event.detail?.soundEnabled === true && event.detail?.source === 'sound') {
+      play(clickSound);
+    }
+  });
 
   document.addEventListener('click', (event) => {
     const interactive = findInteractive(event.target);
     if (!interactive) return;
 
+    if (interactive.matches('.brand-mark')) return;
     play(clickSound);
 
     if (!(interactive instanceof HTMLAnchorElement) || event.defaultPrevented) return;
