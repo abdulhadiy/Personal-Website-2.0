@@ -88,10 +88,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const lockContent = lock.querySelector('.case-lock__content');
   // On-screen keyboards shrink the visual viewport only; fixed elements stay put
   // under the keyboard, so measure the gap between the two.
-  const isKeyboardOpen = () => Boolean(viewport)
-    && digits.includes(document.activeElement)
-    && window.innerHeight - viewport.height > 120;
   let keyboardSettleUntil = 0;
+  // moving between digits blurs one field before focusing the next; the
+  // keyboard stays up through that gap
+  const isKeyboardOpen = () => Boolean(viewport)
+    && (digits.includes(document.activeElement) || performance.now() < keyboardSettleUntil)
+    && window.innerHeight - viewport.height > 120;
+  // one placement per keyboard session: measured while the keyboard slides in,
+  // then held still so typing never moves the form
+  let keyboardSpot = null;
+  const KEYBOARD_SETTLE_MS = 450;
   const positionGate = () => {
     if (!gateOpen) return;
     const readerBox = reader.getBoundingClientRect();
@@ -100,13 +106,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const keyboardOpen = isKeyboardOpen();
     lock.classList.toggle('is-keyboard', keyboardOpen);
     if (keyboardOpen) {
-      // sit the code form right on top of the keyboard
-      const visibleBottom = viewport.offsetTop + viewport.height;
-      const top = Math.max(viewport.offsetTop, visibleBottom - lockContent.offsetHeight);
-      lock.style.top = `${top}px`;
-      lock.style.height = `${visibleBottom - top}px`;
+      if (!keyboardSpot) {
+        keyboardSpot = { frozen:false };
+        window.setTimeout(() => {
+          if (!keyboardSpot) return;
+          keyboardSpot.frozen = false;
+          positionGate();
+          if (keyboardSpot) keyboardSpot.frozen = true;
+        }, KEYBOARD_SETTLE_MS);
+      }
+      if (!keyboardSpot.frozen) {
+        // sit the code form right on top of the keyboard
+        const visibleBottom = viewport.offsetTop + viewport.height;
+        keyboardSpot.top = Math.max(viewport.offsetTop, visibleBottom - lockContent.offsetHeight);
+        keyboardSpot.height = visibleBottom - keyboardSpot.top;
+        keyboardSpot.scrollY = window.scrollY;
+      }
+      lock.style.top = `${keyboardSpot.top}px`;
+      lock.style.height = `${keyboardSpot.height}px`;
       return;
     }
+    keyboardSpot = null;
     lockTopPx = getGateTop();
     lock.style.top = `${lockTopPx}px`;
     lock.style.height = `calc(100dvh - ${lockTopPx}px)`;
@@ -246,7 +266,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // the browser scrolls on its own to reveal a focused field above the keyboard;
     // that is not the reader leaving the gate
     if (gateOpen && !unlocked && (isKeyboardOpen() || performance.now() < keyboardSettleUntil)) {
-      lastScrollY = currentScrollY;
+      if (keyboardSpot?.frozen && Math.abs(currentScrollY - keyboardSpot.scrollY) > 1) {
+        // keep the page behind the form where it was when the keyboard came up
+        window.scrollTo({ top:keyboardSpot.scrollY, behavior:'auto' });
+      }
+      lastScrollY = window.scrollY;
       positionGate();
       return;
     }
@@ -279,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('focus', () => requestAnimationFrame(positionGate));
     // a blur between two digits is followed by a focus; wait before restoring
     input.addEventListener('blur', () => {
-      if (isKeyboardOpen()) keyboardSettleUntil = performance.now() + 700;
+      if (viewport && window.innerHeight - viewport.height > 120) keyboardSettleUntil = performance.now() + 700;
       window.setTimeout(positionGate, 120);
     });
   });
@@ -292,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!gateOpen) openGate();
       else if (!hasCompleteCode()) {
         feedback.textContent = 'input code first';
-        digits.find((input) => !input.value)?.focus();
+        digits.find((input) => !input.value)?.focus({ preventScroll:true });
       }
     }
   }, true));
@@ -305,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
       playBibitStocksSound(bibitStocksErrorAudio);
       digits.forEach((input) => { input.value = ''; });
       syncDigits();
-      digits[0].focus();
+      digits[0].focus({ preventScroll:true });
       return;
     }
     setState('success');
@@ -329,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     [...numbers].forEach((number, index) => { digits[startAt + index].value = number; });
     syncDigits();
     const nextEmpty = digits.find((input) => !input.value);
-    (nextEmpty || digits.at(-1))?.focus();
+    (nextEmpty || digits.at(-1))?.focus({ preventScroll:true });
     feedback.textContent = '';
     setState(hasCompleteCode() ? 'filled' : 'default');
     if (hasCompleteCode()) validateCode();
@@ -339,15 +363,15 @@ document.addEventListener('DOMContentLoaded', () => {
       input.value = input.value.replace(/\D/g, '').slice(-1);
       if (!input.value) digits.slice(index + 1).forEach((next) => { next.value = ''; });
       syncDigits();
-      if (input.value && index < digits.length - 1) digits[index + 1].focus();
+      if (input.value && index < digits.length - 1) digits[index + 1].focus({ preventScroll:true });
       feedback.textContent = '';
       setState(hasCompleteCode() ? 'filled' : 'default');
       if (index === digits.length - 1 && hasCompleteCode()) validateCode();
     });
     input.addEventListener('keydown', (event) => {
-      if (event.key === 'Backspace' && !input.value && index > 0) digits[index - 1].focus();
-      if (event.key === 'ArrowLeft' && index > 0) digits[index - 1].focus();
-      if (event.key === 'ArrowRight' && index < digits.length - 1 && !digits[index + 1].disabled) digits[index + 1].focus();
+      if (event.key === 'Backspace' && !input.value && index > 0) digits[index - 1].focus({ preventScroll:true });
+      if (event.key === 'ArrowLeft' && index > 0) digits[index - 1].focus({ preventScroll:true });
+      if (event.key === 'ArrowRight' && index < digits.length - 1 && !digits[index + 1].disabled) digits[index + 1].focus({ preventScroll:true });
       if (event.key === 'Enter') {
         event.preventDefault();
         if (hasCompleteCode()) validateCode();

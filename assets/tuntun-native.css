@@ -159,3 +159,9 @@ body { color:var(--ink); font:14px/24px var(--mono); letter-spacing:0; }
 .case-lock.is-keyboard .case-lock__form { margin-top:24px; }
 .case-lock.is-keyboard .case-lock__actions { margin-top:16px; }
 @media (prefers-reduced-motion:reduce) { .case-lock,.case-lock.is-open,.case-lock-tooltip { transition:none; } }
+
+/* Phones: let case figures run past the text column so the screens read larger.
+   Sources are 3x (2181px wide), so they stay sharp at this size. */
+@media (max-width:760px) {
+  .native-case .native-figure.figma-figure { width:calc(100% + 24px); margin-inline:-12px; }
+}
