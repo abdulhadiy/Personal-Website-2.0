@@ -70,8 +70,8 @@
       .pattern-clip { position:absolute; inset:0; overflow:hidden; border-radius:4px; }
       .frame-outline { position:absolute; z-index:2; top:-1px; left:-1px; width:calc(100% + 2px); height:calc(100% + 2px); overflow:visible; pointer-events:none; }
       .frame-outline rect { fill:none; stroke:var(--dash); stroke-width:1; stroke-dasharray:12 12; stroke-linecap:butt; }
-      .pattern { width:944px; height:708px; position:relative; left:50%; transform:translateX(-50%); opacity:.8; background:url("assets/pattern.svg") center top / 944px 708px no-repeat; }
-      :root[data-site-theme="dark"] .pattern { filter:brightness(0) invert(1); opacity:.06; }
+      .pattern { width:944px; height:708px; position:relative; left:50%; transform:translateX(-50%); opacity:.8; background:url("assets/pattern-dots-light.svg") center top / 944px 708px no-repeat; }
+      :root[data-site-theme="dark"] .pattern { background-image:url("assets/pattern-dots-dark.svg"); opacity:.06; }
       .case-display { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
       .case-asset { position:absolute; display:block; max-width:none; opacity:0; transform:translateY(8px) scale(.985); transition:opacity 180ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
       .case-display[data-case="case-1"] .case-asset[data-case="case-1"], .case-display[data-case="case-2"] .case-asset[data-case="case-2"], .case-display[data-case="case-3"] .case-asset[data-case="case-3"], .case-display[data-case="case-4"] .case-asset[data-case="case-4"] { opacity:1; transform:translateY(0) scale(1); }

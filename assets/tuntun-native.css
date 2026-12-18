@@ -4,7 +4,7 @@ html,body { width:100%; min-height:100%; margin:0; overflow-x:clip; background:v
 body { color:var(--ink); font:14px/24px var(--mono); letter-spacing:0; }
 .tuntun-page { background:var(--paper); -webkit-font-smoothing:antialiased; }
 .native-case { display:flex; justify-content:center; align-items:flex-start; gap:20px; width:100%; min-height:100dvh; padding:0 200px; overflow:visible; background:var(--paper); text-transform:lowercase; }
-.tuntun-case { width:min(1440px,100%); min-height:100dvh; margin-inline:auto; padding-inline:max(20px,calc((100% - 1040px) / 2)); overflow:visible; border-radius:12px; }
+.tuntun-case { width:min(1440px,100%); min-height:100dvh; margin-inline:auto; padding-inline:max(20px,calc((min(1440px,100%) - 1040px) / 2)); overflow:visible; border-radius:12px; }
 .tuntun-case .native-sidebar { flex:0 0 255px; }
 .tuntun-case .native-reader { flex:1 1 0; width:auto; }
 .tuntun-case .native-content { width:100%; gap:80px; }
@@ -15,7 +15,7 @@ body { color:var(--ink); font:14px/24px var(--mono); letter-spacing:0; }
 .tuntun-case .native-sidebar { height:100dvh; }
 .tuntun-case .native-reader { height:auto; }
 .bibit-page { background:var(--paper); -webkit-font-smoothing:antialiased; }
-.bibit-case { width:min(1440px,100%); min-height:100dvh; margin-inline:auto; padding-inline:max(20px,calc((100% - 1040px) / 2)); overflow:visible; border-radius:12px; }
+.bibit-case { width:min(1440px,100%); min-height:100dvh; margin-inline:auto; padding-inline:max(20px,calc((min(1440px,100%) - 1040px) / 2)); overflow:visible; border-radius:12px; }
 .bibit-case .native-sidebar { flex:0 0 255px; height:100dvh; }
 .bibit-case .native-reader { flex:1 1 0; width:auto; height:auto; }
 .bibit-case .native-content { width:100%; min-height:0; gap:80px; }
