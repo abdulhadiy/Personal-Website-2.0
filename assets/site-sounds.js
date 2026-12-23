@@ -57,7 +57,7 @@
     const startedAt = performance.now();
 
     const updateVolume = (now) => {
-      const progress = Math.min((now - startedAt) / duration, 1);
+      const progress = Math.max(0, Math.min((now - startedAt) / duration, 1));
       scrollSound.volume = initialVolume + (targetVolume - initialVolume) * progress;
 
       if (progress < 1) {

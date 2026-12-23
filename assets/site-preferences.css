@@ -1,3 +1,11 @@
+/* Berkeley Mono Trial draws * as #, / as \ and the other way round, so these
+   four characters always come from a system mono. */
+@font-face {
+  font-family: "Mono Symbols";
+  src: local("SFMono-Regular"), local("SF Mono Regular"), local("Menlo-Regular"), local("Menlo"), local("Consolas"), local("Roboto Mono"), local("DejaVu Sans Mono");
+  unicode-range: U+23, U+2A, U+2F, U+5C;
+}
+
 :where(*, *::before, *::after) {
   -webkit-user-select: none;
   user-select: none;
@@ -49,7 +57,7 @@ select,
 
 .site-footer {
   color: var(--site-muted);
-  font: 400 14px/normal var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  font: 400 14px/normal var(--mono, "Mono Symbols", "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
   text-transform: lowercase;
 }
 
@@ -71,7 +79,7 @@ select,
   border: 0;
   background: transparent;
   color: inherit;
-  font: 400 16px/32px var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  font: 400 16px/32px var(--mono, "Mono Symbols", "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
   text-transform: lowercase;
   cursor: pointer;
 }
@@ -95,7 +103,7 @@ select,
   border-bottom-width: 4px;
   background: transparent;
   color: var(--site-muted);
-  font: 400 16px/1 var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  font: 400 16px/1 var(--mono, "Mono Symbols", "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
   text-transform: lowercase;
   vertical-align: middle;
   transition: background-color 100ms ease, color 100ms ease, transform 100ms ease, border-bottom-width 100ms ease;
@@ -127,7 +135,7 @@ select,
   background: var(--site-tooltip-bg);
   color: var(--site-tooltip-ink);
   box-shadow: 0 1px 2px rgba(0,0,0,.16);
-  font: 400 14px/17px var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  font: 400 14px/17px var(--mono, "Mono Symbols", "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
   text-transform: lowercase;
   pointer-events: none;
   opacity: 0;
@@ -149,7 +157,7 @@ select,
 
 .site-settings__continue {
   color: var(--site-muted);
-  font: 400 14px/normal var(--mono, "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
+  font: 400 14px/normal var(--mono, "Mono Symbols", "Berkeley Mono Trial", "Berkeley Mono", "SFMono-Regular", ui-monospace, monospace);
 }
 
 .site-footer--floating { position: fixed; z-index: 100; right: max(24px,env(safe-area-inset-right)); bottom: max(24px,env(safe-area-inset-bottom)); }

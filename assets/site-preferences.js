@@ -9,8 +9,18 @@
       return fallback;
     }
   };
+  // Every visit starts silent. Turning sound on lasts while the visitor moves
+  // between pages in this tab, and never carries over to the next visit.
+  const readSessionSound = () => {
+    try {
+      localStorage.removeItem(SOUND_KEY);
+      return sessionStorage.getItem(SOUND_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  };
   const preferences = {
-    soundEnabled: readStored(SOUND_KEY, 'false') !== 'false',
+    soundEnabled: readSessionSound(),
     theme: readStored(THEME_KEY, 'dark') === 'dark' ? 'dark' : 'light'
   };
 
@@ -42,7 +52,7 @@
     get theme() { return preferences.theme; },
     toggleSound() {
       preferences.soundEnabled = !preferences.soundEnabled;
-      save(SOUND_KEY, String(preferences.soundEnabled));
+      try { sessionStorage.setItem(SOUND_KEY, String(preferences.soundEnabled)); } catch {}
       renderControls();
       announceChange('sound');
     },
@@ -176,8 +186,8 @@
   }, { passive: false });
 
   window.addEventListener('storage', (event) => {
-    if (event.key === SOUND_KEY) preferences.soundEnabled = event.newValue === 'true';
-    if (event.key === THEME_KEY) preferences.theme = event.newValue === 'dark' ? 'dark' : 'light';
+    if (event.key !== THEME_KEY) return;
+    preferences.theme = event.newValue === 'dark' ? 'dark' : 'light';
     updateTheme();
     renderControls();
     announceChange();
