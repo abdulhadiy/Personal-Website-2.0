@@ -75,9 +75,14 @@
       .case-display { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; }
       .case-asset { position:absolute; display:block; max-width:none; opacity:0; transform:translateY(8px) scale(.985); transition:opacity 180ms ease, transform 240ms cubic-bezier(.2,.8,.2,1); }
       .case-display[data-case="case-1"] .case-asset[data-case="case-1"], .case-display[data-case="case-2"] .case-asset[data-case="case-2"], .case-display[data-case="case-3"] .case-asset[data-case="case-3"], .case-display[data-case="case-4"] .case-asset[data-case="case-4"] { opacity:1; transform:translateY(0) scale(1); }
-      .case-asset[data-case="case-1"] { width:200px; height:408px; object-fit:contain; }
-      .case-asset[data-case="case-2"], .case-asset[data-case="case-3"] { width:200px; height:408px; object-fit:contain; }
-      .case-asset[data-case="case-4"] { width:400px; height:264px; object-fit:contain; }
+      /* The phone runs off the frame's bottom edge; the mask is its outline, so the page ground shows around it in both themes. */
+      .case-motion { bottom:0; left:calc(50% - 176px); width:352px; height:462px; -webkit-mask:url("assets/home-preview/phone-mask.webp") center / 100% 100% no-repeat; mask:url("assets/home-preview/phone-mask.webp") center / 100% 100% no-repeat; }
+      /* First frame as a background, not a poster: hidden artwork on phones then downloads nothing. */
+      .case-motion[data-case="case-1"] { background:url("assets/home-preview/tuntun.webp") center / 100% 100% no-repeat; }
+      .case-motion[data-case="case-2"] { background:url("assets/home-preview/bibit-transaction.webp") center / 100% 100% no-repeat; }
+      .case-motion[data-case="case-3"] { background:url("assets/home-preview/bibit-stocks.webp") center / 100% 100% no-repeat; }
+      /* A desktop screen, not a phone: whole and centered, with a hairline so its white edge holds on the light ground. */
+      .case-motion[data-case="case-4"] { bottom:auto; left:auto; width:446px; height:297px; border-radius:8px; -webkit-mask:none; mask:none; background:url("assets/home-preview/ggf.webp") center / 100% 100% no-repeat; box-shadow:0 0 0 1px rgba(0,0,0,.08), 0 12px 32px rgba(0,0,0,.12); }
       .case-display[data-case="experience-1"] .case-asset[data-case="experience-1"], .case-display[data-case="experience-2"] .case-asset[data-case="experience-2"], .case-display[data-case="experience-3"] .case-asset[data-case="experience-3"], .case-display[data-case="experience-4"] .case-asset[data-case="experience-4"] { opacity:1; transform:translateY(0) scale(1); }
       .case-asset[data-case="experience-1"], .case-asset[data-case="experience-2"], .case-asset[data-case="experience-3"], .case-asset[data-case="experience-4"] { width:220px; height:auto; object-fit:contain; }
       video.case-asset[data-case^="experience-"] { top:50%; left:calc(50% - .5px); width:1019px; height:574px; border-radius:12px; object-fit:cover; object-position:center; transform:translate(-50%,-50%) translateY(8px) scale(.985); transition:opacity 180ms ease; }
@@ -112,7 +117,7 @@
           <section class="section"><p class="section-label">works</p><div class="links"><a data-state="case-1" data-tip="IDR 3T+ Transaction" href="tuntun-0-to-1.html">tuntun 0 to 1</a><span class="separator">•</span><a data-state="case-2" data-tip="90% done rate" href="bibit-transaction.html">bibit transaction</a><span class="separator">•</span><a data-state="case-3" data-tip="+32% User growth" href="bibit-stocks.html">bibit stock</a><span class="separator">•</span><a data-state="case-4" data-tip="Save IDR 2B\Plantation Cycle" href="https://www.greatgiantfoods.com/id" target="_blank" rel="noopener noreferrer">great giant foods gis</a><span class="separator">•</span><span class="etc">etc</span></div></section>
           <footer class="site-footer"><div class="site-settings" aria-label="website settings"><button class="site-setting" type="button" data-site-setting="sound" data-state="setting-sound" data-tip="turn on" aria-pressed="false" aria-describedby="hover-tooltip"><span class="site-setting__label">sound</span></button><kbd class="site-setting__shortcut" data-site-shortcut="s" aria-hidden="true">s</kbd><span class="site-settings__separator" aria-hidden="true">•</span><button class="site-setting" type="button" data-site-setting="theme" data-state="setting-theme" data-tip="switch light" aria-pressed="true" aria-describedby="hover-tooltip"><span class="site-setting__label">dark</span></button><kbd class="site-setting__shortcut" data-site-shortcut="m" aria-hidden="true">m</kbd><span class="site-settings__separator" aria-hidden="true">•</span><span class="site-settings__continue">つづく</span></div></footer>
         </div></div>
-        <div class="column artwork" aria-hidden="true"><div class="pattern-frame"><div class="pattern-clip"><div class="pattern"></div><div class="case-display" id="case-display"><img class="case-asset" data-case="case-1" src="assets/optimized/case-tuntun.png" srcset="assets/optimized/case-tuntun.png 1x, assets/optimized/case-tuntun@2x.png 2x, assets/optimized/case-tuntun@3x.png 3x" alt="" loading="lazy" decoding="async" /><img class="case-asset" data-case="case-2" src="assets/optimized/case-bibit-transaction.png" srcset="assets/optimized/case-bibit-transaction.png 1x, assets/optimized/case-bibit-transaction@2x.png 2x, assets/optimized/case-bibit-transaction@3x.png 3x" alt="" loading="lazy" decoding="async" /><img class="case-asset" data-case="case-3" src="assets/optimized/case-bibit-stocks.png" srcset="assets/optimized/case-bibit-stocks.png 1x, assets/optimized/case-bibit-stocks@2x.png 2x, assets/optimized/case-bibit-stocks@3x.png 3x" alt="" loading="lazy" decoding="async" /><img class="case-asset" data-case="case-4" src="assets/optimized/case-ggf.png" alt="" loading="lazy" decoding="async" /><video class="case-asset" data-case="experience-1" src="assets/tuntun-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-2" src="assets/stockbit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-3" src="assets/bibit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><img class="case-asset" data-case="experience-4" src="assets/exp-logo-kulina.png" alt="Kulina" loading="lazy" decoding="async" /></div></div><svg class="frame-outline" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="4" /></svg></div></div>
+        <div class="column artwork" aria-hidden="true"><div class="pattern-frame"><div class="pattern-clip"><div class="pattern"></div><div class="case-display" id="case-display"><video class="case-asset case-motion" data-case="case-1" src="assets/home-preview/tuntun.mp4" muted loop playsinline preload="none"></video><video class="case-asset case-motion" data-case="case-2" src="assets/home-preview/bibit-transaction.mp4" muted loop playsinline preload="none"></video><video class="case-asset case-motion" data-case="case-3" src="assets/home-preview/bibit-stocks.mp4" muted loop playsinline preload="none"></video><video class="case-asset case-motion" data-case="case-4" src="assets/home-preview/ggf.mp4" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-1" src="assets/tuntun-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-2" src="assets/stockbit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><video class="case-asset" data-case="experience-3" src="assets/bibit-final.mp4?v=20261208-1" muted loop playsinline preload="none"></video><img class="case-asset" data-case="experience-4" src="assets/exp-logo-kulina.png" alt="Kulina" loading="lazy" decoding="async" /></div></div><svg class="frame-outline" aria-hidden="true" focusable="false"><rect x=".5" y=".5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="4" /></svg></div></div>
       </section>
     </main>
     <div class="hover-tooltip" id="hover-tooltip" role="status"></div>
@@ -129,7 +134,9 @@
       window.addEventListener('load', () => window.setTimeout(finishLoading, 900), { once:true });
       const content = document.querySelector('.profile-content');
       const caseDisplay = document.getElementById('case-display');
-      const experienceVideos = [...caseDisplay.querySelectorAll('video.case-asset[data-case^="experience-"]')];
+      const previewVideos = [...caseDisplay.querySelectorAll('video.case-asset')];
+      const caseMotions = previewVideos.filter((video) => video.classList.contains('case-motion'));
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const tooltip = document.getElementById('hover-tooltip');
       const stateItems = [...document.querySelectorAll('[data-state]')];
       const returnDefaultKey = 'portfolio-return-default';
@@ -155,7 +162,7 @@
         return true;
       };
       const resetHoverState = () => {
-        experienceVideos.forEach((video) => video.pause());
+        previewVideos.forEach((video) => video.pause());
         hoverItem = null;
         focusItem = null;
         activeItem = null;
@@ -167,7 +174,7 @@
       };
       const move = (event) => { tooltip.style.left = `${event.clientX + 12}px`; tooltip.style.top = `${event.clientY + 20}px`; };
       const renderActiveItem = (item, event) => {
-        experienceVideos.forEach((video) => video.pause());
+        previewVideos.forEach((video) => video.pause());
         document.querySelectorAll('[data-state].is-active').forEach((active) => {
           if (active !== item) active.classList.remove('is-active');
         });
@@ -184,12 +191,22 @@
         }
         content.classList.add('is-hovering');
         if (item.dataset.state.startsWith('case-') || item.dataset.state.startsWith('experience-')) caseDisplay.dataset.case = item.dataset.state;
-        const activeVideo = experienceVideos.find((video) => video.dataset.case === item.dataset.state);
-        if (activeVideo) activeVideo.play().catch(() => {});
+        const activeVideo = previewVideos.find((video) => video.dataset.case === item.dataset.state);
+        if (activeVideo) {
+          const isStory = caseMotions.includes(activeVideo);
+          // Each case animation tells a story, so it starts from its first frame.
+          if (isStory && activeVideo.currentTime > 0) activeVideo.currentTime = 0;
+          if (!isStory || !reducedMotion.matches) activeVideo.play().catch(() => {});
+        }
         tooltip.textContent = item.dataset.tip || 'open';
         tooltip.classList.add('is-visible');
         if (event) move(event);
       };
+      // Fetch the case animations once the page is ready, so the first hover plays at once.
+      window.addEventListener('load', () => window.setTimeout(() => {
+        if (!hoverPointer.matches || reducedMotion.matches || navigator.connection?.saveData || !caseDisplay.offsetWidth) return;
+        caseMotions.forEach((video) => { video.preload = 'auto'; });
+      }, 1400), { once:true });
       const markDefaultOnReturn = (item) => {
         if (!(item instanceof HTMLAnchorElement) || item.target === '_blank' || item.hasAttribute('download')) return;
         let destination;
