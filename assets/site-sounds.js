@@ -13,6 +13,8 @@
   const siteSounds = [hoverSound, clickSound, scrollSound];
   const mobileView = window.matchMedia('(max-width: 780px)');
   const interactiveSelector = 'a[href], button:not(:disabled):not([aria-disabled="true"]), [role="button"]:not([aria-disabled="true"]), input[type="button"], input[type="submit"], input[type="reset"]';
+  // Case pages are for reading, so scrolling them stays silent.
+  const isCasePage = Boolean(document.querySelector('.native-case'));
   const navigationSoundDelay = 120;
   const scrollStartCooldown = 250;
   const scrollStopDelay = 160;
@@ -26,7 +28,7 @@
 
   hoverSound.preload = 'auto';
   clickSound.preload = 'auto';
-  scrollSound.preload = 'auto';
+  scrollSound.preload = isCasePage ? 'none' : 'auto';
   hoverSound.volume = 0.25;
   clickSound.volume = 0.25;
   scrollSound.volume = scrollSoundVolume;
@@ -105,6 +107,7 @@
   };
 
   const enableScrollSound = () => {
+    if (isCasePage) return;
     if (!window.siteSettings?.soundEnabled || mobileView.matches || removeScrollListeners.length) return;
     const options = { capture: true, passive: true };
     document.addEventListener('wheel', handleScrollActivity, options);
